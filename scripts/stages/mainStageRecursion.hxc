@@ -1,0 +1,37 @@
+import flixel.FlxG;
+import flixel.FlxSprite;
+import flixel.addons.display.FlxRuntimeShader;
+import flixel.sound.FlxSound;
+import funkin.Conductor;
+import funkin.modding.base.ScriptedFlxRuntimeShader;
+import funkin.graphics.shaders.AdjustColorShader;
+import funkin.play.PlayState;
+import funkin.play.stage.Stage;
+import funkin.graphics.adobeanimate.FlxAtlasSprite;
+import funkin.modding.base.ScriptedFlxAtlasSprite;
+import flixel.FlxG;
+import openfl.filters.ShaderFilter;
+import funkin.graphics.shaders.OverlayBlend;
+
+class MainStageRecursion extends Stage
+{
+  function new()
+  {
+    super('mainStageRecursion');
+  }
+
+  function onCreate(event:ScriptEvent):Void
+  {
+    super.onCreate(event);
+
+    var colorShader = new AdjustColorShader();
+    colorShader.hue = -17;
+    colorShader.brightness = -10;
+
+    var overlayShader = new OverlayBlend();
+    var overlaySprite:FlxSprite = new FlxSprite(0, 0).makeGraphic(1, 1, 0xFF5C6694);
+    overlayShader.funnyShit.input = overlaySprite.pixels;
+
+    PlayState.instance.camGame.filters = [new ShaderFilter(colorShader), new ShaderFilter(overlayShader), new ShaderFilter(new FlxRuntimeShader(Assets.getText(Paths.frag('curvature'))))];
+  }
+}

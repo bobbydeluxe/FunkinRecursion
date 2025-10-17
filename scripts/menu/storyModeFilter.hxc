@@ -1,0 +1,15 @@
+import funkin.modding.module.Module;
+import funkin.data.story.level.LevelRegistry;
+
+class RecursionStoryModeFilter extends Module
+{
+    function new () {
+        super("RecursionStoryModeFilter");
+
+        for(level in LevelRegistry.instance.entries)
+        {
+            if(level.id != 'week1recursion')
+            level._data.visible = false;
+        }
+    }
+}

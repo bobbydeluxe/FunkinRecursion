@@ -1,0 +1,187 @@
+import flixel.FlxG;
+import funkin.util.ReflectUtil;
+import funkin.modding.module.Module;
+import funkin.ui.freeplay.FreeplayState;
+import funkin.ui.charSelect.CharSelectSubState;
+import flixel.tweens.FlxEase;
+import flixel.tweens.FlxTween;
+import flixel.FlxSprite;
+import funkin.graphics.FlxFilteredSprite;
+import funkin.graphics.shaders.AdjustColorShader;
+import openfl.filters.ShaderFilter;
+import funkin.graphics.shaders.WiggleEffectRuntime;
+import funkin.graphics.shaders.WiggleEffectType;
+
+class RecursionFreeplay extends Module
+{
+  var normalSprite:FunkinSprite;
+  var lockerSprite1:FunkinSprite;
+  var lockerSprite2:FunkinSprite;
+  var stateTracker;
+
+  var menuBG:FlxFilteredSprite;
+  var menuBGCover:FlxSprite;
+  var dust:FlxSprite;
+  var dust2:FlxSprite;
+  var wiggle:WiggleEffectRuntime;
+
+  var flashCover:FlxSprite;
+
+  public function new()
+  {
+    super('recursion_freeplay');
+  }
+
+  override function onSubStateOpenEnd(event:SubStateScriptEvent):Void
+  {
+    super.onSubStateOpenEnd(event);
+    
+    if (event.targetState is FreeplayState)
+    {
+      var state = FlxG.state.subState;
+      
+      if (FlxG.state.subState.currentCharacterId != 'bf-recursion') {
+        FlxG.switchState(() -> FreeplayState.build(
+          {
+              {
+              character: 'bf-recursion'
+              }
+          }));
+      }
+
+      if (FlxG.state.subState.currentCharacterId != 'bf-recursion') return;
+      
+      state.remove(state.backingImage);
+      state.backingImage.alpha = 0;
+
+      state.remove(state.diffSelLeft);
+      state.diffSelLeft.alpha = 0;
+
+      state.remove(state.diffSelRight);
+      state.diffSelRight.alpha = 0;
+
+      state.remove(state.charSelectHint);
+      state.charSelectHint.alpha = 0;
+
+      state.ostName.text = "RECURSION OST";
+
+      var adjustColor = new AdjustColorShader();
+      adjustColor.hue = -10;
+      state.dj.shader = adjustColor;
+
+      menuBG = new FlxFilteredSprite().loadGraphic(Paths.image("menuBGMagenta"));
+      var colorShader = new AdjustColorShader();
+      colorShader.hue = -80;
+      colorShader.saturation = -50;
+      menuBG.filters = [new ShaderFilter(colorShader)];
+      menuBG.visible = false;
+      menuBG.camera = FlxG.state.subState.funnyCam;
+      wiggle = new WiggleEffectRuntime(2, 5, 0.014, WiggleEffectType.DREAMY);
+      menuBG.shader = wiggle;
+
+      menuBGCover = new FlxSprite().loadGraphic(Paths.image("menuBGMagenta"));
+      menuBGCover.camera = FlxG.state.subState.funnyCam;
+      menuBGCover.colorTransform.color = 0xFFFD719B;
+      menuBGCover.shader = colorShader;
+      menuBGCover.visible = false;
+
+      dust = new FlxSprite().loadGraphic(Paths.image("dustTexture"));
+      dust.visible = false;
+      dust.camera = FlxG.state.subState.funnyCam;
+      dust.color = 0xFF6BFFC6;
+      dust.blend = 0;
+
+      dust2 = new FlxSprite().loadGraphic(Paths.image("dustTexture2"));
+      dust2.visible = false;
+      dust2.camera = FlxG.state.subState.funnyCam;
+      dust2.color = 0xFFFF8E6B;
+      dust2.blend = 14;
+
+      var backCardRef = FlxG.state.subState.members.indexOf(FlxG.state.subState.backingCard);
+      var number = 3;
+      
+      normalSprite = new FlxSprite().loadGraphic(Paths.image('freeplay/freeplaynormal'));
+      normalSprite.camera = FlxG.state.subState.funnyCam;
+      normalSprite.visible = false;
+
+      lockerSprite1 = new FlxSprite().loadGraphic(Paths.image('freeplay/recursionLock'));
+      lockerSprite1.camera = FlxG.state.subState.funnyCam;
+      lockerSprite1.antialiasing = true;
+      lockerSprite1.visible = false;
+
+      lockerSprite2 = new FlxSprite().loadGraphic(Paths.image('freeplay/recursionLock'));
+      lockerSprite2.flipX = true;
+      lockerSprite2.flipY = true;
+      lockerSprite2.antialiasing = true;
+      lockerSprite2.camera = FlxG.state.subState.funnyCam;
+      lockerSprite2.visible = false;
+
+      flashCover = new FlxSprite().loadGraphic(Paths.image("menuBGMagenta"));
+      flashCover.camera = FlxG.state.subState.funnyCam;
+      flashCover.colorTransform.color = 0xFFFFFFFF;
+      flashCover.shader = colorShader;
+      flashCover.visible = false;
+      flashCover.alpha = 0;
+
+      stateTracker = event.targetState;
+
+      state.add(normalSprite);
+      state.add(lockerSprite1);
+      state.add(lockerSprite2);
+
+      state.remove(state.dj);
+      state.insert(backCardRef + number, state.dj);
+
+      state.dj.x += 35;
+      state.insert(backCardRef + number, flashCover);
+      state.insert(backCardRef + number, dust);
+      state.insert(backCardRef + number, dust2);
+      state.insert(backCardRef + number, menuBG);
+      state.insert(backCardRef + number, menuBGCover);
+
+      event.targetState.dj.onIntroDone.add(function() {
+        normalSprite.visible = lockerSprite1.visible = lockerSprite2.visible = menuBG.visible = menuBGCover.visible = dust.visible = dust2.visible = flashCover.visible = true;
+        flashCover.alpha = 1;
+        FlxTween.tween(flashCover, { alpha: 0 }, 0.8, { ease: FlxEase.quadOut, onComplete: () -> flashCover.visible = false });
+      });
+    }
+  }
+
+  override function onUpdate(event:UpdateScriptEvent):Void
+  {
+    super.onUpdate(event);
+
+    if (ReflectUtil.getClassNameOf(FlxG.state.subState) == "funkin.ui.freeplay.FreeplayState" && stateTracker != null)
+    {
+      if (FlxG.state.subState.currentCharacterId != 'bf-recursion') return;
+
+      wiggle.update(event.elapsed);
+      
+      stateTracker.currentDifficultySprite.visible = false;
+      stateTracker.currentDifficultySprite.alpha = 0; // just in case
+      
+      normalSprite.x = stateTracker.currentDifficultySprite.x;
+      normalSprite.y = stateTracker.currentDifficultySprite.y;
+
+      lockerSprite1.x = normalSprite.x + 157;
+      lockerSprite1.y = normalSprite.y + 24;
+
+      lockerSprite2.x = normalSprite.x - 30;
+      lockerSprite2.y = normalSprite.y - 30;
+
+      if (FlxG.state.subState.controls.BACK && !FlxG.state.subState.busy)
+        flashCover.visible = menuBG.visible = menuBGCover.visible = dust.visible = dust2.visible = false;
+    }
+
+    if (ReflectUtil.getClassNameOf(FlxG.state) == "funkin.ui.charSelect.CharSelectSubState" && stateTracker != null)
+    {
+      FlxG.switchState(() -> FreeplayState.build(
+          {
+              {
+              character: 'bf-recursion', // we want to lock our character
+              fromCharSelect: true // for smooth transition back
+              }
+          }));
+    }
+  }
+}

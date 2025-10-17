@@ -1,0 +1,14 @@
+{
+  "title": "FNF: Funkin' Recursion",
+  "description": "It's October 5th. Again. But this time, it's different.\nBuilt for Jam Out, munchii's FNF mod jam",
+  "contributors": [
+    {
+      "name": "BobbyDX",
+      "role": "literally did everything solo",
+      "url": "https://github.com/bobbydeluxe"
+    }
+  ],
+  "api_version": "0.7.5",
+  "mod_version": "1.0.0",
+  "license": "Apache-2.0"
+}
